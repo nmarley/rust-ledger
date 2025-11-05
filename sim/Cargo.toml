@@ -26,5 +26,5 @@ serde_json = "1.0"
 image = "0.25"
 
 [dev-dependencies]
-ledger-lib = "0.1"
-ledger-proto = "0.1"
+ledger-lib = { workspace = true }
+ledger-proto = { workspace = true }
