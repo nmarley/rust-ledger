@@ -111,10 +111,17 @@ impl Transport for UsbTransport {
         tokio::time::sleep(Duration::from_millis(200)).await;
 
         // Fetch list of devices, filtering for ledgers
+        // Filter by interface_number == 0 or usage_page == 0xffa0 to avoid duplicate HID interfaces
+        // (on macOS, Ledger devices expose multiple HID interfaces but only one responds to APDUs)
         let devices: Vec<_> = self
             .hid_api
             .device_list()
-            .filter(|d| d.vendor_id() == LEDGER_VID)
+            .filter(|d| {
+                d.vendor_id() == LEDGER_VID && (
+                    d.interface_number() == 0 ||
+                    d.usage_page() == 0xffa0
+                )
+            })
             .map(|d| LedgerInfo {
                 model: Model::from_pid(d.product_id()),
                 conn: UsbInfo {
